@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+tmp/
+output/
+package-lock.json
+*.log
+*.tgz
+nbk
+*.nbk
+.notebooks/
+.DS_Store
