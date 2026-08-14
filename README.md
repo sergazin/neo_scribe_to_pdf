@@ -1,42 +1,42 @@
 # neo_scribe_to_pdf
 
-Локальный CLI-конвертер блокнотов Amazon Kindle Scribe из файла `nbk` в многостраничный векторный PDF. При необходимости каждая страница также сохраняется как отдельный SVG.
+A local CLI tool that converts Amazon Kindle Scribe notebooks from an `nbk` file into a multi-page vector PDF. Optionally, each page can also be saved as a separate SVG file.
 
-Конвертация выполняется полностью на компьютере: файл не отправляется в Amazon или другие внешние сервисы.
+Conversion is performed entirely on your computer: the file is not sent to Amazon or any other external service.
 
-## Возможности
+## Features
 
-- принимает путь к самому файлу `nbk` или к папке блокнота, содержащей `nbk`;
-- восстанавливает порядок всех страниц;
-- декодирует координаты, толщину, цвет и прозрачность штрихов стилуса;
-- учитывает affine-преобразования перемещённых штрихов;
-- создаёт PDF с векторными линиями без потери качества при увеличении;
-- по флагу экспортирует отдельные SVG-файлы страниц;
-- понимает `local_delta_fragments`, используемые новыми версиями прошивки Scribe.
+- accepts a path to either an `nbk` file or a notebook directory containing one;
+- restores the correct order of all pages;
+- decodes the coordinates, width, color, and opacity of stylus strokes;
+- accounts for affine transformations applied to moved strokes;
+- creates PDFs with vector lines that remain sharp at any zoom level;
+- can export each page as a separate SVG file;
+- supports `local_delta_fragments` used by newer versions of the Scribe firmware.
 
-## Глобальная установка через Bun и GitHub
+## Global Installation with Bun and GitHub
 
-Требуется [Bun](https://bun.sh/) версии 1.1 или новее.
+[Bun](https://bun.sh/) version 1.1 or later is required.
 
-Bun запускает TypeScript напрямую, поэтому собранная папка `dist/` для установки не нужна.
+Bun runs TypeScript directly, so a compiled `dist/` directory is not required for installation.
 
 ```bash
 bun add --global git+https://github.com/sergazin/neo_scribe_to_pdf.git
 ```
 
-После установки доступна глобальная команда:
+After installation, the following command is available globally:
 
 ```bash
 neo_scribe_to_pdf help
 ```
 
-Обновление до актуальной версии из репозитория выполняется той же командой с флагом `--force`:
+To update to the latest version from the repository, run the same command with the `--force` flag:
 
 ```bash
 bun add --global --force git+https://github.com/sergazin/neo_scribe_to_pdf.git
 ```
 
-## Локальная разработка
+## Local Development
 
 ```bash
 git clone https://github.com/sergazin/neo_scribe_to_pdf.git
@@ -46,21 +46,21 @@ bun run check
 bun link
 ```
 
-## Использование
+## Usage
 
-Файл напрямую:
+Using the file directly:
 
 ```bash
 neo_scribe_to_pdf /path/to/nbk --output notebook.pdf
 ```
 
-Папка Kindle, внутри которой лежит `nbk`:
+Using a Kindle notebook directory containing the `nbk` file:
 
 ```bash
 neo_scribe_to_pdf /path/to/.notebooks/UUID --output notebook.pdf
 ```
 
-PDF плюс отдельные SVG-страницы:
+Creating a PDF and separate SVG pages:
 
 ```bash
 neo_scribe_to_pdf /path/to/nbk \
@@ -68,41 +68,41 @@ neo_scribe_to_pdf /path/to/nbk \
   --svg-dir notebook-pages
 ```
 
-Если PDF уже существует, CLI остановится. Для осознанной перезаписи используйте `--force`.
+If the PDF already exists, the CLI will stop. Use `--force` to overwrite it explicitly.
 
 ```text
 Usage: neo_scribe_to_pdf [options] <input>
 
 Options:
-  -o, --output <pdf>         путь итогового PDF
-  --svg-dir <directory>      дополнительно сохранить страницы как SVG
-  -f, --force                перезаписать существующий PDF
-  -q, --quiet                не выводить прогресс
-  -V, --version              показать версию
-  -h, --help                 показать справку
+  -o, --output <pdf>         path to the output PDF
+  --svg-dir <directory>      also save pages as SVG files
+  -f, --force                overwrite an existing PDF
+  -q, --quiet                suppress progress output
+  -V, --version              show the version number
+  -h, --help                 show help
 ```
 
-Оба варианта справки поддерживаются:
+Both help forms are supported:
 
 ```bash
 neo_scribe_to_pdf help
 neo_scribe_to_pdf --help
 ```
 
-## Проверка проекта
+## Project Checks
 
 ```bash
 bun run check
 ```
 
-Команда проверяет типы TypeScript без генерации `dist/` и запускает тесты декодера.
+This command checks the TypeScript types without generating `dist/` and runs the decoder tests.
 
-## Ограничения
+## Limitations
 
-- Штрихи стилуса восстанавливаются, но встроенный фон-шаблон Kindle (линейка, клетка, календарь и т. п.) пока не рисуется. Пустые страницы и все рукописные линии сохраняются.
-- Текстура карандаша и шейдера аппроксимируется векторной прозрачностью; обычное перо и маркер воспроизводятся точно по координатам.
-- Формат NBK не документирован Amazon и может измениться в будущих прошивках. При неизвестном варианте CLI завершится с ошибкой, не изменяя исходник.
+- Stylus strokes are restored, but built-in Kindle background templates (ruled paper, graph paper, calendars, and so on) are not yet rendered. Blank pages and all handwritten strokes are preserved.
+- Pencil and shader textures are approximated using vector opacity; standard pen and highlighter strokes are reproduced with exact coordinates.
+- The NBK format is not documented by Amazon and may change in future firmware versions. If the CLI encounters an unknown variant, it exits with an error without modifying the source file.
 
-## Происхождение формата и лицензия
+## Format Origins and License
 
-Декодирование KDF/NMDL основано на исследовании формата в плагине **KFX Input** Джона Хауэлла (John Howell). Поэтому проект распространяется по лицензии GPL-3.0-only. Парсер Amazon Ion использует пакет `ion-js` под Apache-2.0.
+KDF/NMDL decoding is based on format research from John Howell's **KFX Input** plugin. The project is therefore distributed under the GPL-3.0-only license. The Amazon Ion parser uses the Apache-2.0-licensed `ion-js` package.
